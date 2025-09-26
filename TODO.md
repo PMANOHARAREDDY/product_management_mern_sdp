@@ -10,7 +10,9 @@
 - [x] Add bulk actions (select all, bulk delete) to ProductList.
 - [x] Enhance Deals with search, sort by discount, add to wishlist, and card layout.
 - [x] Add seed route to populate sample products for testing functionalities.
+- [x] Implement role-based access with admin role for managing products.
+- [x] Create Admin component for adding products, seeding data, and seeding admin user.
 - [ ] Run frontend development server to test changes.
-- [ ] Use browser to verify improved visuals, sorting, bulk actions, voice features, deals functionality, and seed data.
+- [ ] Use browser to verify improved visuals, sorting, bulk actions, voice features, deals functionality, admin panel, and role-based access.
 - [ ] Update this TODO.md with progress after each step.
  

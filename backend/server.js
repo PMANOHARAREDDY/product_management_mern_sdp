@@ -1,6 +1,8 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const bcrypt = require('bcryptjs');
+const User = require('./models/User');
 require('dotenv').config();
 
 const app = express();
@@ -17,6 +19,21 @@ mongoose.connect(process.env.MONGO_URI, {
 })
 .then(() => console.log('MongoDB connected'))
 .catch((err) => console.error('MongoDB connection error:', err));
+
+// Seed admin user on startup
+mongoose.connection.once('open', async () => {
+  try {
+    const existingAdmin = await User.findOne({ role: 'admin' });
+    if (!existingAdmin) {
+      const passwordHash = await bcrypt.hash('admin123', 10);
+      const admin = new User({ username: 'admin', email: 'admin@example.com', passwordHash, role: 'admin' });
+      await admin.save();
+      console.log('Admin user created: admin@example.com / admin123');
+    }
+  } catch (err) {
+    console.error('Error seeding admin:', err);
+  }
+});
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));

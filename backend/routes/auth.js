@@ -9,7 +9,7 @@ router.post('/register', async (req, res) => {
   try {
     const { username, email, password } = req.body;
     const passwordHash = await bcrypt.hash(password, 10);
-    const user = new User({ username, email, passwordHash });
+    const user = new User({ username, email, passwordHash, role: 'user' });
     await user.save();
     res.status(201).json({ message: 'User registered' });
   } catch (err) {
@@ -41,6 +41,46 @@ router.get('/me', async (req, res) => {
     const user = await User.findById(decoded.id);
     if (!user) return res.status(404).json({ error: 'User not found' });
     res.json(user);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Make user admin (for development)
+router.put('/make-admin/:id', async (req, res) => {
+  try {
+    const user = await User.findByIdAndUpdate(req.params.id, { role: 'admin' }, { new: true });
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    res.json(user);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Seed admin user
+router.post('/seed-admin', async (req, res) => {
+  try {
+    const existingAdmin = await User.findOne({ role: 'admin' });
+    if (existingAdmin) return res.status(400).json({ error: 'Admin already exists' });
+    const passwordHash = await bcrypt.hash('admin123', 10);
+    const admin = new User({ username: 'admin', email: 'admin@example.com', passwordHash, role: 'admin' });
+    await admin.save();
+    res.status(201).json({ message: 'Admin user created', email: 'admin@example.com', password: 'admin123' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Get all users (admin only)
+router.get('/users', async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(' ')[1];
+    if (!token) return res.status(401).json({ error: 'No token' });
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.id);
+    if (!user || user.role !== 'admin') return res.status(403).json({ error: 'Admin access required' });
+    const users = await User.find().select('-passwordHash');
+    res.json(users);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
